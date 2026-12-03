@@ -1,3 +1,4 @@
+/** @jsxImportSource ../i18n */
 import type {ReadinessResult} from '../domain/evaluate';
 
 import {decisionRows} from '../domain/report-guidance';

@@ -1,3 +1,4 @@
+import {language,t} from '../i18n/locale';
 import type {ReportContent} from './report-content';
 import {PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage} from 'pdf-lib';
 
@@ -65,16 +66,17 @@ export async function createReportFile(content: ReportContent) {
   const {reportGuidance, concerns, areas} = content;
   const {signal} = reportGuidance;
   const pdf = await PDFDocument.create();
-  pdf.setTitle('Silverspark Compass Assessment Report');
+  pdf.setLanguage(language());
+  pdf.setTitle(t('Silverspark Compass Assessment Report'));
   pdf.setAuthor('Silverspark Consulting');
-  pdf.setSubject('Self-reported AI readiness assessment ' + content.assessmentId);
+  pdf.setSubject(t('Self-reported AI readiness assessment') + ' ' + content.assessmentId);
   const [regular, bold] = await Promise.all([
     pdf.embedFont(StandardFonts.Helvetica),
     pdf.embedFont(StandardFonts.HelveticaBold),
   ]);
   const logo = await pdf.embedPng(logoData);
   const characters = new Set(regular.getCharacterSet());
-  const encode = (raw: string) => Array.from(raw, (letter) => {
+  const encode = (raw: string, verbatim = false) => Array.from(verbatim ? raw : t(raw), (letter) => {
     if (characters.has(letter.codePointAt(0) ?? 0)) return letter;
     const fallback = letter.normalize('NFKD').replace(/\p{Mark}/gu, '');
     if (fallback && Array.from(fallback).every((value) => characters.has(value.codePointAt(0) ?? 0))) return fallback;
@@ -89,8 +91,8 @@ export async function createReportFile(content: ReportContent) {
     const mark = logo.scaleToFit(30, 34);
     page.drawImage(logo, {x: margin + (42 - mark.width) / 2, y: headerY + (66 - mark.height) / 2, ...mark});
     page.drawText('Silverspark Consulting', {x: margin + 55, y: headerY + 35, size: 15, font: bold, color: white});
-    page.drawText('Strategy in Action', {x: margin + 55, y: headerY + 19, size: 10, font: regular, color: silver});
-    const name = 'COMPASS   /   AI READINESS';
+    page.drawText(t('Strategy in Action'), {x: margin + 55, y: headerY + 19, size: 10, font: regular, color: silver});
+    const name = t('COMPASS   /   AI READINESS');
     page.drawText(name, {x: pageWidth - margin - bold.widthOfTextAtSize(name, 9), y: headerY + 28, size: 9, font: bold, color: white});
     page.drawRectangle({x: 0, y: headerY - 2, width: pageWidth, height: 2, color: accent});
     return page;
@@ -104,8 +106,8 @@ export async function createReportFile(content: ReportContent) {
     cursor = pageHeight - 102;
   }
 
-  function drawBlock(raw: string, font: PDFFont, size: number, heading = false) {
-    const block = encode(raw);
+  function drawBlock(raw: string, font: PDFFont, size: number, heading = false, verbatim = false) {
+    const block = encode(raw, verbatim);
     const leading = size * 1.43;
     const lines = wrap(block, contentWidth, font, size);
     ensureSpace(leading * Math.min(2, lines.length) + (heading ? 20 : 0));
@@ -146,7 +148,7 @@ export async function createReportFile(content: ReportContent) {
       line(5, -3, -5, -3);
       line(0, 0, 0, 2);
     }
-    page.drawText(label, {x: margin + 24, y: cursor, font: bold, size: 11, color: navy});
+    page.drawText(t(label), {x: margin + 24, y: cursor, font: bold, size: 11, color: navy});
     cursor -= 25;
   }
 
@@ -156,7 +158,7 @@ export async function createReportFile(content: ReportContent) {
   cursor -= 10;
   const cardY = cursor - 72;
   page.drawRectangle({x: margin, y: cardY, width: contentWidth, height: 76, color: pale});
-  page.drawText(reportGuidance.scoreLabel.toUpperCase(), {x: margin + 16, y: cardY + 52, size: 9, font: bold, color: muted});
+  page.drawText(t(reportGuidance.scoreLabel).toUpperCase(), {x: margin + 16, y: cardY + 52, size: 9, font: bold, color: muted});
   page.drawText(encode(reportGuidance.scoreText), {x: margin + 16, y: cardY + 18, size: 23, font: bold, color: navy});
 
   const lampX = pageWidth - margin - 101;
@@ -225,7 +227,7 @@ export async function createReportFile(content: ReportContent) {
     page.drawLine({start:{x:margin,y:cursor+4},end:{x:pageWidth-margin,y:cursor+4},thickness:0.8,color:silver});
     page.drawRectangle({x:margin,y:cursor-41,width:62,height:41,color:navy});
     page.drawSvgPath(action.illustration, {x:margin+7,y:cursor-2,scale:.75,borderWidth:1.8,borderColor:white});
-    page.drawText('PRIORITY ' + (index + 1) + '   /   ' + action.area.toUpperCase(),
+    page.drawText(t('Priority').toUpperCase() + ' ' + (index + 1) + '   /   ' + t(action.area).toUpperCase(),
       {x:margin+75,y:cursor-10,font:bold,size:8.5,color:muted});
     titleLines.forEach((line, i) => page.drawText(line,
       {x:margin+75,y:cursor-29-i*17,font:bold,size:titleSize,color:navy}));
@@ -246,7 +248,7 @@ export async function createReportFile(content: ReportContent) {
   sectionHeading('Decision inputs');
   for (const {label,value} of content.useContext) drawBlock(label + ': ' + value, regular, 10.5);
   drawBlock(content.coverage, bold, 12, true);
-  const metaText = content.metadata.map(({label, value}) => label + ': ' + value).join('  |  ');
+  const metaText = content.metadata.map(({key,label,value}) => label + ': ' + (key==='date' && language()==='da-DK' ? new Intl.DateTimeFormat('da-DK',{dateStyle:'long',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z')) : value)).join('  |  ');
   const businessText = content.business.map(({label, value}) => label + ': ' + value).join('  |  ');
   const metaHeight = wrap(encode(metaText), contentWidth, regular, 9).length * 13 +
     wrap(encode(businessText), contentWidth, regular, 10).length * 14.3 + 12;
@@ -272,7 +274,7 @@ export async function createReportFile(content: ReportContent) {
     ensureSpace(rowHeight + (area === previousArea ? 0 : 13));
     if (previousArea !== area || page !== before) {
       page.drawLine({start:{x:margin,y:cursor+5},end:{x:pageWidth-margin,y:cursor+5},thickness:.65,color:silver});
-      page.drawText(area.toUpperCase(),{x:margin,y:cursor-3,font:bold,size:8,color:muted});
+      page.drawText(t(area).toUpperCase(),{x:margin,y:cursor-3,font:bold,size:8,color:muted});
       cursor -= 13;
     }
     previousArea = area;
@@ -286,10 +288,10 @@ export async function createReportFile(content: ReportContent) {
   }
   if (content.followUpEvidence.length) {
     sectionHeading('Follow-up responses');
-    for (const {prompt, answer} of content.followUpEvidence) {
+    for (const {prompt, answer, verbatim} of content.followUpEvidence) {
       ensureSpace(53);
       drawBlock(prompt, bold, 10);
-      drawBlock(answer, regular, 10);
+      drawBlock(answer, regular, 10, false, verbatim);
     }
   }
   const pages = pdf.getPages();
@@ -301,7 +303,7 @@ export async function createReportFile(content: ReportContent) {
   });
 
   const bytes = new Uint8Array(await pdf.save());
-  return new File([bytes], `Silverspark_Compass_AI_Readiness_Report_${content.date}.pdf`, {type: 'application/pdf'});
+  return new File([bytes], `Silverspark_Compass_${language() === 'da-DK' ? 'AI-parathed' : 'AI_Readiness_Report'}_${content.date}.pdf`, {type: 'application/pdf'});
 }
 
 export async function downloadReport(content: ReportContent) {

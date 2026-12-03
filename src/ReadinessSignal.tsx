@@ -1,3 +1,4 @@
+/** @jsxImportSource ./i18n */
 import type {TrafficLightSignal} from './domain/report-guidance';
 
 const lightColors = ['red', 'amber', 'green'] as const;

@@ -1,3 +1,4 @@
+import {t} from '../i18n/locale.ts';
 import {measuredBenefit} from '../domain/measured-benefit.ts';
 import type {ReadinessResult} from '../domain/evaluate.ts';
 import {actionIllustration} from './action-illustrations.ts';
@@ -75,7 +76,7 @@ export function buildReportContent({assessmentId, profile, answers, readiness}: 
     if (typeof value === 'string' && value) useContext.push({label, value: value.replaceAll('_', ' ')});
   }
   useContext.push({label: 'Budget Fit', value: getCostFitLabel(readiness.costFit)});
-  const followUpEvidence = readiness.probeEvidence.map(({prompt, answer}) => ({prompt, answer}));
+  const followUpEvidence = readiness.probeEvidence.map(({id,prompt,answer}) => ({prompt, answer, verbatim:id === 'PR-PRO-STEPS'}));
   const metadata = [
     {key: 'reference', label: 'Assessment reference', value: assessmentId},
     {key: 'date', label: 'Prepared on', value: date},
@@ -93,7 +94,7 @@ export function buildReportContent({assessmentId, profile, answers, readiness}: 
     ...readiness.concerns.slice(0, 2),
     'Next step: ' + (reportGuidance.firstActionLabel ?? reportGuidance.title),
     'I would like to discuss this first action, who should own it and how we would measure the result.',
-  ].join('\n');
+  ].map(t).join('\n');
 
   return {
     assessmentId, date, reportGuidance, areas, decisions, actions, business, useContext, metadata, evidence, shareText, capability, executiveDirection, benefit, method, followUpEvidence,

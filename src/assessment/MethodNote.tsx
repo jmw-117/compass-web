@@ -1,3 +1,4 @@
+/** @jsxImportSource ../i18n */
 import bank from '../../docs/domain/question_bank.json';
 import rules from '../../docs/domain/rules.json';
 

@@ -40,6 +40,11 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y --no-install-recommends poppler-utils
           fi
+          pdftotext -layout danish-report.pdf danish.txt
+          grep -F 'Ledelsens beslutningsgrundlag' danish.txt
+          grep -F 'Prioriteret handlingsplan' danish.txt
+          grep -F 'Grundlag og metode' danish.txt
+          pdftoppm -f 1 -l 1 -scale-to 860 -jpeg danish-report.pdf danish-cover
           pdftotext -layout synthetic-report.pdf extracted.txt
           grep -F 'AI Use-Case Guidance: Hold' extracted.txt
           grep -F 'sspark.net' extracted.txt
