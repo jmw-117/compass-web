@@ -4,6 +4,19 @@ const path = require('node:path');
 
 module.exports = async function checkDanish({app, call, js, until, click, profile, saved, key, questions}) {
   const catalog = JSON.parse(await fs.readFile('src/i18n/da.json','utf8'));
+  async function capture(name) {
+    if (!process.env.COMPASS_PDF_PROOF) return;
+    const frame = await call('Page.captureScreenshot',{format:'png'});
+    await fs.writeFile(path.join(process.env.COMPASS_PDF_PROOF,name+'.png'),Buffer.from(frame.data,'base64'));
+  }
+  async function size(width,height) {
+    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width < 600});
+  }
+  await size(1280,980);
+  await call('Page.navigate',{url:app.href});
+  await until(()=>js("document.querySelector('#take-assessment')?.disabled===false"),'Landing unavailable');
+  await new Promise(resolve=>setTimeout(resolve,1250));
+  await capture('Compass-01-Landing');
   const da = new URL('da.html',app);
   await call('Page.navigate',{url:da.href});
   await until(()=>js("document.documentElement.lang==='da' && document.querySelector('#take-assessment')?.disabled===false"),'Danish landing failed');
@@ -11,6 +24,7 @@ module.exports = async function checkDanish({app, call, js, until, click, profil
   await click('.method-link');
   await until(()=>js("document.querySelector('#scoring-method').open"),'Methodology note failed');
   assert.equal(await js("document.querySelector('.consultant-link').textContent.trim()"),'Tal med en rådgiver');
+  await size(390,844);
   await js("sessionStorage.removeItem("+JSON.stringify(key)+")");
   await click('#take-assessment');
   await until(()=>js("!!document.querySelector('#profile-goal')"),'Danish profile failed');
@@ -22,6 +36,7 @@ module.exports = async function checkDanish({app, call, js, until, click, profil
   }
   for (const [i,q] of questions.entries()) {
     await until(()=>js("document.querySelector('#question-panel-title')?.textContent==="+JSON.stringify(catalog[q.prompt])),'Danish prompt '+i);
+    if (i===0) { await js("document.querySelector('.assessment-shell').scrollIntoView()"); await capture('Compass-02-Question'); }
     assert.deepEqual(await js("Array.from(document.querySelectorAll('.option-card span'),s=>s.textContent)"),q.options.map(o=>catalog[o.label]));
     await click('input[id="'+q.options[2].id+'"]');
     await click('.question-panel .button-primary');
@@ -31,9 +46,12 @@ module.exports = async function checkDanish({app, call, js, until, click, profil
   await until(()=>js("document.querySelector('#optional-context-title')?.textContent==='Arbejdsgang'"),'Danish optional workflow missing');
   await click('.wizard-forward .button-primary');
   await until(()=>js("document.querySelector('#optional-context-title')?.textContent==='Kapacitet, tid og budget'"),'Danish optional capacity missing');
-  await click('.result-cta');
+  await click('.wizard-forward button:first-child');
   await until(()=>js("document.querySelector('#results-title')?.textContent==='Din organisations AI-parathed'"),'Danish results missing');
   assert.equal(await js("document.querySelectorAll('.readiness-map svg text').length"),7);
+  await size(1280,980);
+  await js("document.querySelector('.area-chart').scrollIntoView()");
+  await capture('Compass-03-Readiness');
   await click('.team-comparison summary');
   assert.equal(await js("document.querySelector('.team-comparison h4').textContent"),'Opret din sammenligningsfil');
   await click('.report-actions [aria-controls]');
@@ -45,5 +63,6 @@ module.exports = async function checkDanish({app, call, js, until, click, profil
   const pdf=await until(async()=>{const n=(await fs.readdir(profile)).find(n=>/^Silverspark_Compass_AI-parathed_.*\.pdf$/.test(n));return n && fs.readFile(path.join(profile,n));},'Danish export failed',20000);
   assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
   if(process.env.COMPASS_PDF_PROOF) await fs.writeFile(path.join(process.env.COMPASS_PDF_PROOF,'danish-report.pdf'),pdf);
+  await size(320,780);
   await js("sessionStorage.setItem("+JSON.stringify(key)+","+JSON.stringify(JSON.stringify(saved))+")");
 };
