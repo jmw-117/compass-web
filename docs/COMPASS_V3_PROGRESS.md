@@ -1,6 +1,6 @@
 # Compass delivery ledger
 
-**21/23 verified, 2 remaining (91.3%).** The latest verified application release is `4528b25` (PR #21). Item 20 requires manual accessibility and device testing. Item 22 requires real-business and independent expert validation.
+**21/23 verified, 2 remaining (91.3%).** PR #28 deployed at `e0d45a7` with both language routes verified. Item 20 requires manual accessibility and device testing. Item 22 requires real-business and independent expert validation.
 
 | Rank | Original v3.0 | Requirement | Implementation and remaining evidence |
 |---|---|---|---|
@@ -152,3 +152,7 @@ English remains the default. The Danish entry is `da.html`. Both use the same ve
 Regression coverage includes matched question choices, the conditional and optional journeys, report preview, PDF, sharing and the Danish GitHub Pages entry. Independent language review and real-participant validation remain external.
 
 PR #26 merged at 88ecd2b. GitHub Pages run 47276916982 passed both the English and Danish live browser journeys. The release includes the consultant route and scoring note. Screenshot review identified overlapping Danish progress labels on narrow screens. The follow-up uses compact Danish step names and checks their rendered widths; readiness chart screenshots wait for the chart to enter the viewport.
+
+## Results and methodology refinement
+
+Items 9, 13, 15 and 17. Results surface the ranked first action, its owner, business context and completion evidence. The seven weights come from the question bank. Both languages include a worked scoring example. The consultant brief is accessible directly from Results, and the email link contains only a fixed subject. Local verification passed 56 tests and the static build budget. Browser regression coverage includes the methodology link, Danish action labels, and the consultation address and privacy boundary. Independent Danish-language review and participant validation remain pending. **21/23 verified, 2 remaining.**

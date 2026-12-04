@@ -804,6 +804,7 @@ export default function App({onHome}: {onHome: () => void}) {
   }
 
   function renderResultsScreen() {
+    const [first, ...following] = readinessResult.actionPlan;
     return (
       <section className="assessment-panel" aria-labelledby="results-title">
         {showConfetti && <CompletionConfetti onFinish={() => setShowConfetti(false)} />}
@@ -828,11 +829,18 @@ export default function App({onHome}: {onHome: () => void}) {
         <DecisionSummary result={readinessResult} />
 
         <aside className="pragmatic-recommendation" aria-labelledby="practical-next-step-title">
-          <p className="eyebrow">Practical Next Step</p>
-          <h3 id="practical-next-step-title">{reportGuidance.title}</h3>
-          <p>{reportGuidance.guidance}</p>
-          {reportGuidance.firstActionLabel && <p><strong>Start here.</strong> {reportGuidance.firstActionLabel}</p>}
-          <p className="recommendation-band">{reportGuidance.bandText}</p>
+          <p className="eyebrow">Your action plan</p>
+          <h3 id="practical-next-step-title">{first?.title ?? reportGuidance.title}</h3>
+          {first ? <>
+            {(readinessResult.specialistReview || readinessResult.primaryPath === 'FEASIBILITY' || readinessResult.pilotReviewRequired) && <p>{reportGuidance.guidance}</p>}
+            <p><strong>Start here.</strong> {first.step}</p>
+            <dl className="action-facts">
+              <div><dt>Apply it to your work</dt><dd>{first.context}</dd></div>
+              <div><dt>Who takes the lead</dt><dd>{first.owner}</dd></div>
+              <div><dt>How to tell it worked</dt><dd>{first.validation}</dd></div>
+            </dl>
+            {following.length > 0 && <details><summary>What comes next</summary><ol start={2}>{following.map(action => <li key={action.id}><strong>{action.title}</strong><p>{action.step}</p></li>)}</ol></details>}
+          </> : <p>{reportGuidance.guidance}</p>}
         </aside>
 
         <p className="inline-note result-privacy">Save your PDF or send a copy to your own WhatsApp chat.</p>

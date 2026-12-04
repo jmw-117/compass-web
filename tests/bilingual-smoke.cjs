@@ -25,6 +25,8 @@ module.exports = async function checkDanish({app, call, js, until, click, profil
   await click('.landing-guide details:first-child summary');
   await click('.method-link');
   await until(()=>js("document.querySelector('#scoring-method').open"),'Methodology note failed');
+  assert.deepEqual(await js("[...document.querySelectorAll('#scoring-method .score-weights strong')].map(e=>e.textContent)"),['15%','15%','15%','15%','15%','15%','10%']);
+  assert.ok(await js("document.querySelector('#scoring-method').innerText.includes('11,25')"));
   assert.equal(await js("document.querySelector('.consultant-link').textContent.trim()"),'Tal med en rådgiver');
   await size(390,844);
   await js("sessionStorage.removeItem("+JSON.stringify(key)+")");
@@ -57,6 +59,9 @@ module.exports = async function checkDanish({app, call, js, until, click, profil
   await capture('Compass-03-Readiness');
   await click('.team-comparison summary');
   assert.equal(await js("document.querySelector('.team-comparison h4').textContent"),'Opret din sammenligningsfil');
+  await click('.consultation-brief summary');
+  assert.equal(await js("document.querySelector('.consultation-brief summary').textContent"),'Tal med en rådgiver');
+  assert.equal(await js("document.querySelector('.action-facts dt').textContent"),'Tag udgangspunkt i jeres hverdag');
   await click('.report-actions [aria-controls]');
   await until(()=>js("document.querySelector('#compass-share-text')?.value.includes('Næste skridt:')"),'Danish sharing summary missing');
   const preview=await js("fetch(document.querySelector('.report-actions a').href).then(r=>r.text())");

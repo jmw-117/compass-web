@@ -378,7 +378,11 @@ async function run(reduceMotion = false) {
     assert.equal(new URL(share).pathname,'/');
     assert.equal(new URL(share).searchParams.get('text'),'My Compass report');
     assert.equal(await js("document.querySelector('a[href^=tel]')===null"),true);
-    assert.equal(await js("document.querySelector('#compass-share-preview a[href^=mailto]').getAttribute('href')"),'mailto:jmw.info@icloud.com');
+    await click('.consultation-brief summary');
+    const contact = new URL(await js("document.querySelector('.consultation-brief a[href^=mailto]').href"));
+    assert.equal(contact.pathname,'sales@sspark.net');
+    assert.deepEqual([...contact.searchParams.keys()],['subject']);
+    assert.ok(await js("document.querySelector('.action-facts dd').textContent.length > 10"));
     await call('Page.setDownloadBehavior',{behavior:'deny'});
     await pressButton('Export Report');
     const recovery = await until(()=>js("document.querySelector('.inline-note a[href^=blob]')?.href"),'Missing manual PDF fallback');

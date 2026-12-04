@@ -189,17 +189,18 @@ export default function ReportModule({assessmentId, profile, answers, readiness,
             <a className="button-secondary" href={language() === 'da-DK' ? 'https://wa.me/?text=Min%20Compass-rapport' : 'https://wa.me/?text=My%20Compass%20report'} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
           </div>
         </details>}
-        <details><summary>Consultation options</summary>
-          <p>To discuss your first action with Silverspark, copy the brief into an email draft or use the <a href="https://sspark.net/contact" target="_blank" rel="noopener noreferrer">project enquiry form</a>.</p>
+      </div>
+      <details className="consultation-brief"><summary>Discuss your plan</summary>
+          <p>Ask Silverspark to help choose an owner and a measure for your first action. You can copy the brief below or write in your own words.</p>
           <label htmlFor="compass-share-text">Message preview</label>
           <textarea id="compass-share-text" ref={summaryRef} readOnly rows={5} value={shareText} />
           <div className="button-row">
             <button type="button" className="button-secondary" onClick={() => void copySummary()}>Copy summary</button>
-            <a className="button-secondary" href="mailto:jmw.info@icloud.com">Email Silverspark</a>
+            <a className="button-secondary" href={language() === 'da-DK' ? 'mailto:sales@sspark.net?subject=Handlingsplan%20fra%20Compass' : 'mailto:sales@sspark.net?subject=Compass%20action%20plan'}>Email Silverspark</a>
+            <a href="https://sspark.net/contact" target="_blank" rel="noopener noreferrer">Project enquiry</a>
           </div>
           {copyStatus && <p role="status">{copyStatus}</p>}
         </details>
-      </div>
 
       <div hidden>
         <article ref={reportRef} className="report-module" aria-labelledby="assessment-report-title">

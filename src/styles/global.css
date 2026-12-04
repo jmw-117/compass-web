@@ -1767,3 +1767,14 @@ h3 {
 }
 .hero-copy > .eyebrow { color:#c1cddd; }
 .hero-copy > .eyebrow span { background:#bdcad8; }
+
+.score-weights { list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.5rem; padding:0; }
+.score-weights li { display:flex; justify-content:space-between; gap:.5rem; align-items:baseline; padding:.65rem .8rem; border:1px solid #cbd2db; border-radius:.6rem; background:#f7f8fa; color:#172336; }
+.score-weights strong,.score-bands strong { font-variant-numeric:tabular-nums; }
+.score-bands { list-style:none; display:flex; flex-wrap:wrap; gap:.5rem 1rem; padding:0; }
+.action-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:1rem; margin:1rem 0; }
+.action-facts dt { font-weight:650; }
+.action-facts dd { margin:.25rem 0 0; }
+.consultation-brief { grid-column:1/-1; padding:1rem; border:1px solid #cbd2db; border-radius:.85rem; background:#fff; color:#172336; }
+.consultation-brief summary { cursor:pointer; font-weight:650; }
+.consultation-brief textarea { display:block; width:100%; margin:.5rem 0 1rem; }
