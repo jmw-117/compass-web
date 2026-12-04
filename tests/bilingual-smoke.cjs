@@ -6,6 +6,7 @@ module.exports = async function checkDanish({app, call, js, until, click, profil
   const catalog = JSON.parse(await fs.readFile('src/i18n/da.json','utf8'));
   async function capture(name) {
     if (!process.env.COMPASS_PDF_PROOF) return;
+    await js("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
     const frame = await call('Page.captureScreenshot',{format:'png'});
     await fs.writeFile(path.join(process.env.COMPASS_PDF_PROOF,name+'.png'),Buffer.from(frame.data,'base64'));
   }
@@ -36,7 +37,7 @@ module.exports = async function checkDanish({app, call, js, until, click, profil
   }
   for (const [i,q] of questions.entries()) {
     await until(()=>js("document.querySelector('#question-panel-title')?.textContent==="+JSON.stringify(catalog[q.prompt])),'Danish prompt '+i);
-    if (i===0) { await js("document.querySelector('.assessment-shell').scrollIntoView()"); await capture('Compass-02-Question'); }
+    if (i===0) { await js("document.querySelector('.assessment-shell').scrollIntoView({behavior:'instant'})"); assert.ok(await js("[...document.querySelectorAll('.wizard-steps li')].every(el=>el.scrollWidth<=el.clientWidth+1)"),'Mobile step label overlaps its column'); await capture('Compass-02-Question'); }
     assert.deepEqual(await js("Array.from(document.querySelectorAll('.option-card span'),s=>s.textContent)"),q.options.map(o=>catalog[o.label]));
     await click('input[id="'+q.options[2].id+'"]');
     await click('.question-panel .button-primary');
@@ -50,7 +51,8 @@ module.exports = async function checkDanish({app, call, js, until, click, profil
   await until(()=>js("document.querySelector('#results-title')?.textContent==='Din organisations AI-parathed'"),'Danish results missing');
   assert.equal(await js("document.querySelectorAll('.readiness-map svg text').length"),7);
   await size(1280,980);
-  await js("document.querySelector('.area-chart').scrollIntoView()");
+  await js("document.documentElement.style.scrollBehavior='auto';document.querySelector('.area-chart').scrollIntoView({behavior:'instant'});");
+  await until(()=>js("Math.abs(document.querySelector('.area-chart').getBoundingClientRect().top)<40"),'Chart did not enter the viewport');
   await capture('Compass-03-Readiness');
   await click('.team-comparison summary');
   assert.equal(await js("document.querySelector('.team-comparison h4').textContent"),'Opret din sammenligningsfil');

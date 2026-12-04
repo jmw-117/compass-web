@@ -1758,3 +1758,12 @@ h3 {
 .readiness-map svg { display:block; width:min(100%,32rem); margin:auto; overflow:visible; }
 .readiness-map text { fill:#182c40; font:10px system-ui,sans-serif; font-weight:600; }
 .readiness-map figcaption { margin:.4rem auto 0; max-width:47ch; text-align:center; color:#45596d; font-size:.9rem; }
+
+.compact-step { display:none; }
+@media(max-width:620px) {
+  html[lang="da"] .wizard-steps .step-name { display:none; }
+  html[lang="da"] .compact-step { display:inline; }
+  .wizard-steps li { font-size:.8rem; }
+}
+.hero-copy > .eyebrow { color:#c1cddd; }
+.hero-copy > .eyebrow span { background:#bdcad8; }
