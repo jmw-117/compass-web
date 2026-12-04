@@ -155,6 +155,7 @@ function safetyQuestions(profile: Profile) {
   return safetyFields(profile).map(field => SAFETY_CONTEXT_QUESTIONS.find(({id}) => id === field)!);
 }
 
+const compactDanish: Record<string,string> = {Profile:'Profil',Safety:'Risiko',Questions:'Svar',Review:'Tjek',Results:'Resultat'};
 const wizardSteps = ['Profile', 'Safety', 'Questions', 'Review', 'Results'] as const;
 
 const previewQuestions = coreQuestions.slice(0, 5);
@@ -895,7 +896,7 @@ export default function App({onHome}: {onHome: () => void}) {
     <div className="assessment-shell">
       <nav className="assessment-topbar" aria-label="Assessment progress">
         <ol className="wizard-steps">
-          {wizardSteps.map((step) => <li key={step} aria-current={step === activeStep ? 'step' : undefined}><JourneyIcon name={step}/><span>{step}</span></li>)}
+          {wizardSteps.map((step) => <li key={step} aria-current={step === activeStep ? 'step' : undefined}><JourneyIcon name={step}/><span className="step-name">{step}</span>{language() === 'da-DK' && <span className="compact-step" translate="no">{compactDanish[step]}</span>}</li>)}
         </ol>
       </nav>
 

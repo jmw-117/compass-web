@@ -28,11 +28,9 @@ const javascript=bundleNames.filter(name=>name.endsWith('.js'));
 if(javascript.length<2)throw Error('Expected a separate, code-split report placeholder chunk.');
 if(bundleNames.some(name=>name==='app.js'||name==='style.css'))throw Error('Legacy S0 pilot assets must not be copied into the S2 app build.');
 
-const entryScript=html.match(/<script[^>]+src="([^"]+\.js)"/);
-if(!entryScript)throw Error('Built application entry script is missing.');
-const entryPath=path.join(dist,entryScript[1].slice(base.length));
-const entrySource=await readFile(entryPath);
-const entryGzipBytes=gzipSync(entrySource).byteLength;
+const initialScripts = new Set([...html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="([^"]+\.js)"[^>]*>/g)].map(match=>match[1]));
+if (!initialScripts.size) throw Error('Built application entry script is missing.');
+const entryGzipBytes = (await Promise.all([...initialScripts].map(async url=>gzipSync(await readFile(path.join(dist,url.slice(base.length)))).byteLength))).reduce((sum,size)=>sum+size,0);
 if(entryGzipBytes>90*1024)throw Error(`Initial JavaScript exceeds the proposed 90 KiB gzip budget: ${entryGzipBytes} bytes.`);
 
 const reportChunk=await Promise.all(javascript.map(async name=>({

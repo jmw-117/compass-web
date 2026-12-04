@@ -150,3 +150,5 @@ Item 17 now supports sending the complete PDF to the respondent’s own WhatsApp
 English remains the default. The Danish entry is `da.html`. Both use the same versioned questions, option identifiers, evaluator and report model. The optional team comparison accepts local, version-matched snapshot files and distinguishes uncertainty from change. The shared landing page links to Silverspark and explains the provisional scoring method. Results include a seven-area chart with upper bounds for unknown answers.
 
 Regression coverage includes matched question choices, the conditional and optional journeys, report preview, PDF, sharing and the Danish GitHub Pages entry. Independent language review and real-participant validation remain external.
+
+PR #26 merged at 88ecd2b. GitHub Pages run 47276916982 passed both the English and Danish live browser journeys. The release includes the consultant route and scoring note. Screenshot review identified overlapping Danish progress labels on narrow screens. The follow-up uses compact Danish step names and checks their rendered widths; readiness chart screenshots wait for the chart to enter the viewport.
