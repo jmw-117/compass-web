@@ -1765,5 +1765,5 @@ h3 {
   html[lang="da"] .compact-step { display:inline; }
   .wizard-steps li { font-size:.8rem; }
 }
-.hero .eyebrow { color:#c1cddd; }
-.hero .eyebrow span { background:#bdcad8; }
+.hero-copy > .eyebrow { color:#c1cddd; }
+.hero-copy > .eyebrow span { background:#bdcad8; }
