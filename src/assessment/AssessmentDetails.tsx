@@ -1,3 +1,4 @@
+/** @jsxImportSource ../i18n */
 import ActionIcon from '../report/ActionIcon';
 import { useEffect, useRef, type ChangeEvent } from 'react';
 import discovery from '../../docs/domain/prospective_client_discovery.json';

@@ -1,3 +1,5 @@
+/** @jsxImportSource ../i18n */
+import {language} from '../i18n/locale';
 import {nairobiDate} from './report-date';
 import {buildReportContent, type ReportInput} from './report-content';
 import {getDimensionLabel} from '../domain/dimension-display';
@@ -184,7 +186,7 @@ export default function ReportModule({assessmentId, profile, answers, readiness,
           <p>Choose <strong>Export Report</strong> to save your PDF. Open WhatsApp, select your own chat (You), then attach the saved PDF as a document.</p>
           <div className="button-row">
             <button type="button" className="button-secondary" disabled={exporting} onClick={() => void handleExportReport()}>Export Report</button>
-            <a className="button-secondary" href="https://wa.me/?text=My%20Compass%20report" target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
+            <a className="button-secondary" href={language() === 'da-DK' ? 'https://wa.me/?text=Min%20Compass-rapport' : 'https://wa.me/?text=My%20Compass%20report'} target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
           </div>
         </details>}
         <details><summary>Consultation options</summary>
@@ -311,7 +313,7 @@ export default function ReportModule({assessmentId, profile, answers, readiness,
 
           {readiness.probeEvidence.length > 0 && (
             <ReportSection id="follow-up-evidence" title="Follow-up Evidence" expanded={openSections.has('follow-up-evidence')} onToggle={toggleSection}>
-              <dl>{readiness.probeEvidence.map(({id, prompt, answer}) => <div key={id}><dt>{prompt}</dt><dd>{answer}</dd></div>)}</dl>
+              <dl>{readiness.probeEvidence.map(({id, prompt, answer}) => <div key={id}><dt>{prompt}</dt><dd translate={id === 'PR-PRO-STEPS' ? 'no' : undefined}>{answer}</dd></div>)}</dl>
             </ReportSection>
           )}
 
@@ -320,8 +322,8 @@ export default function ReportModule({assessmentId, profile, answers, readiness,
 
           <ReportSection id="budget-and-capacity-fit" title="Budget And Capacity Fit" expanded={openSections.has('budget-and-capacity-fit')} onToggle={toggleSection}>
                       <p>{getCostFitLabel(readiness.costFit)} Cost classes are qualitative. Staff time is required even for actions without external cash spend.</p>
-              {typeof profile.budget_ceiling === 'number' && <p>One-off ceiling over 90 days: KES {profile.budget_ceiling.toLocaleString('en-KE')}.</p>}
-              {typeof profile.monthly_budget_ceiling === 'number' && <p>Separate monthly ceiling: KES {profile.monthly_budget_ceiling.toLocaleString('en-KE')}.</p>}
+              {typeof profile.budget_ceiling === 'number' && <p>One-off ceiling over 90 days: KES {profile.budget_ceiling.toLocaleString(language())}.</p>}
+              {typeof profile.monthly_budget_ceiling === 'number' && <p>Separate monthly ceiling: KES {profile.monthly_budget_ceiling.toLocaleString(language())}.</p>}
               {typeof profile.staff_capacity === 'string' && profile.staff_capacity && <p>Reported staff capacity: {profile.staff_capacity}.</p>}
           </ReportSection>
 
@@ -344,7 +346,7 @@ export default function ReportModule({assessmentId, profile, answers, readiness,
           <ReportSection id="appendix-answers-and-provenance" title="Evidence &amp; Methodology" expanded={openSections.has('appendix-answers-and-provenance')} onToggle={toggleSection}>
             <dl className="report-metadata">
               {content.metadata.map(({key, label, value}) => <div key={key}><dt>{label}</dt><dd>
-                {key === 'reference' ? <code>{value}</code> : key === 'date' ? <time dateTime={value}>{value}</time> : value}
+                {key === 'reference' ? <code>{value}</code> : key === 'date' ? <time dateTime={value}>{language() === 'da-DK' ? new Intl.DateTimeFormat('da-DK',{dateStyle:'long',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z')) : value}</time> : value}
               </dd></div>)}
             </dl>
             <h5>How to read the evidence</h5><p>{content.method}</p>

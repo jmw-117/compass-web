@@ -10,6 +10,7 @@
     />
     <link rel="stylesheet" href="/src/styles/global.css" />
     <link rel="icon" type="image/png" href="./src/assets/silverspark-mark-print.png" />
+    <link rel="alternate" hreflang="en-GB" href="__COMPASS_SITE__" /><link rel="alternate" hreflang="da" href="__COMPASS_SITE__da.html" />
     <link rel="canonical" href="__COMPASS_SITE__" />
     <meta property="og:type" content="website" /><meta property="og:title" content="Silverspark Compass | AI readiness" />
     <meta property="og:description" content="Assess your business practices, review use-case safeguards and choose a practical next step." />
@@ -37,12 +38,11 @@
     <main id="main" tabindex="-1">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
+          <svg class="hero-compass" aria-hidden="true" focusable="false" viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="currentColor" opacity=".25"/><circle cx="100" cy="100" r="83" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="1 6.24"/><circle cx="100" cy="100" r="65" fill="none" stroke="currentColor" opacity=".3"/><path d="M100 25v13m0 124v13M25 100h13m124 0h13" stroke="currentColor" stroke-width="2"/><g class="hero-needle"><path d="m133 49-23 62-43 40 23-62Z" fill="currentColor" opacity=".28"/><path d="m133 49-33 51-10-11Z" fill="currentColor"/><path d="m133 49-23 62-10-11Z" fill="currentColor" opacity=".68"/></g><circle cx="100" cy="100" r="4" fill="currentColor"/></svg>
           <p class="eyebrow"><span aria-hidden="true"></span> AI readiness assessment</p>
           <h1 id="hero-title">Understand your AI readiness</h1>
-          <p class="hero-lede">
-            See where AI could help your organisation, what to check first, and what to do next.
-          </p>
           <p>Answer 14 readiness questions and two to five safety questions. Add detail if you want more tailored advice.</p>
+          <nav class="language-picker" aria-label="Language"><a href="./" lang="en-GB" hreflang="en-GB" aria-current="page"><svg viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="36" fill="#203765"/><path d="m0 0 60 36m0-36L0 36" stroke="#fff" stroke-width="8"/><path d="m0 0 60 36m0-36L0 36" stroke="#b5263b" stroke-width="2.7"/><path d="M30 0v36M0 18h60" stroke="#fff" stroke-width="12"/><path d="M30 0v36M0 18h60" stroke="#b5263b" stroke-width="7"/></svg>English</a><a href="./da.html" lang="da" hreflang="da"><svg viewBox="0 0 60 36" aria-hidden="true"><rect width="60" height="36" fill="#c72442"/><path d="M21 0v36M0 18h60" stroke="#fff" stroke-width="6"/></svg>Dansk</a></nav>
           <button
             class="primary-link"
             id="take-assessment"
@@ -54,6 +54,8 @@
             Start Assessment
             <span aria-hidden="true">→</span>
           </button>
+          <div class="consultant-route"><a href="mailto:sales@sspark.net" class="consultant-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4Z M8 9h8m-8 3h5"/></svg><span>Talk to a consultant</span></a>
+            <p>After your report, you can discuss your first action with a Silverspark consultant. You choose what to share.</p></div>
           <p class="hero-caption">No account required. Your responses stay in this browser unless you choose to share them.</p>
         </div>
 
@@ -61,9 +63,15 @@
       </section>
       <section class="landing-guide" aria-label="About Compass"><details><summary>How Compass works</summary>
         <p>For sole proprietors, SMEs and departments. Review strategy, processes, data, technology, people, governance and measurement through 14 scored questions and two to five safety questions.</p>
-        <p>You receive a readiness score or range, guidance on your AI use case and a practical action plan. Findings are self-reported. Weights and thresholds await independent validation.</p>
+        <p>You receive a readiness score or range, guidance on your AI use case and a practical action plan. The score is based on the working practices you report.</p>
         <p>Silverspark Consulting builds Compass. Your answers stay in your browser. Sharing a summary is voluntary.</p>
-      </details><p><a href="https://sspark.net/">Silverspark Consulting</a></p></section>
+      </details>
+        <a class="method-link" href="#scoring-method">Read the methodology note</a>
+        <details id="scoring-method"><summary>How scoring works</summary>
+          <p>Two questions in each of seven areas ask about observable practices, from an informal idea to a practice you regularly check. Answers are scored from 0 to 4.</p>
+          <p>Strategy, processes, data, technology, people and governance each contribute 15%. Measurement contributes 10%. Unknown answers produce a range. Safety and pilot feasibility are assessed separately.</p>
+          <p>The weights and maturity thresholds are provisional and await independent validation. Use the result to choose what to verify in your business.</p>
+        </details><p><a href="https://sspark.net/">Silverspark Consulting</a></p></section>
     </main>
 
     <footer class="site-footer">

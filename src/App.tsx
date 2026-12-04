@@ -1,3 +1,7 @@
+/** @jsxImportSource ./i18n */
+import {language,t} from './i18n/locale';
+import ReadinessChart from './assessment/ReadinessChart';
+import JourneyIcon from './assessment/JourneyIcon';
 import {safetyFields} from './domain/safety-scope';
 import {encodeDraft,decodeDraft} from './assessment/draft-format';
 import profileSchema from '../docs/domain/profile_schema.json';
@@ -20,6 +24,7 @@ import ReadinessSignal from './ReadinessSignal';
 import AssessmentDetails from './assessment/AssessmentDetails';
 import {clearDeviceDraft, restoreDeviceDraft} from './assessment/local-draft';
 
+const CompareTeam = lazy(() => import('./assessment/CompareTeam'));
 const ReportModule = lazy(() => import('./report/ReportModule'));
 const STORAGE_KEY = 'silverspark-compass-draft-v1';
 
@@ -280,9 +285,7 @@ export default function App({onHome}: {onHome: () => void}) {
     function goHome(event: MouseEvent) {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (reportCreated && !reportExported && !window.confirm(
-        'Your latest report has not been exported. Returning home will clear this assessment and its answers. Return home?',
-      )) return;
+      if (reportCreated && !reportExported && !window.confirm(t('Your latest report has not been exported. Returning home will clear this assessment and its answers. Return home?'))) return;
       try {
         sessionStorage.removeItem(STORAGE_KEY);
         sessionStorage.removeItem('compass.lastCelebrated');
@@ -638,7 +641,7 @@ export default function App({onHome}: {onHome: () => void}) {
           <h2 id="preview-summary-title" tabIndex={-1}>Your quick preview</h2>
           <p>You’ve covered your business goal, ways of working and the reliability of your records.</p>
           <p>{followUp > 0
-            ? `${followUp} of the first five answers ${followUp === 1 ? 'needs' : 'need'} confirmation. Your report will show how this affects your readiness range.`
+            ? language() === 'da-DK' ? `${followUp} af de første fem svar skal afklares. Rapporten viser, hvordan det påvirker intervallet for din parathed.` : `${followUp} of the first five answers ${followUp === 1 ? 'needs' : 'need'} confirmation. Your report will show how this affects your readiness range.`
             : 'All five answers describe a current practice. Continue to see how your systems, people and safeguards affect your next step.'}</p>
           <p>{observation}</p>
           <p>Next are the remaining {remainingQuestions.length} readiness questions.</p>
@@ -854,10 +857,11 @@ export default function App({onHome}: {onHome: () => void}) {
             <h3 id="dimension-summary-title">Readiness by area</h3>
             <p>{knownAnswers} of 14 indicators answered</p>
           </header>
+          <ReadinessChart areas={dimensionSummary}/>
           <ul className="area-chart-rows">
             {dimensionSummary.map(area => (
               <li key={area.dimension} className="area-chart-row">
-                <span className="area-name">{area.label}</span>
+                <span className="area-name"><JourneyIcon name={area.dimension}/>{area.label}</span>
                 <DimensionBar lower={area.lower} upper={area.upper} />
                 <span className="area-value">{area.scoreText}
                   {area.known < 2 && <small>{area.known} of 2 answered</small>}
@@ -870,6 +874,7 @@ export default function App({onHome}: {onHome: () => void}) {
         </section>
 
         <MethodNote />
+        <LoadBoundary message="Compass could not open the comparison."><Suspense fallback={null}><CompareTeam assessmentId={assessmentId} result={readinessResult}/></Suspense></LoadBoundary>
         <div className="result-notes">
           <p>
             This summary is based on the answers recorded in this browser and is not a validated
@@ -890,7 +895,7 @@ export default function App({onHome}: {onHome: () => void}) {
     <div className="assessment-shell">
       <nav className="assessment-topbar" aria-label="Assessment progress">
         <ol className="wizard-steps">
-          {wizardSteps.map((step) => <li key={step} aria-current={step === activeStep ? 'step' : undefined}>{step}</li>)}
+          {wizardSteps.map((step) => <li key={step} aria-current={step === activeStep ? 'step' : undefined}><JourneyIcon name={step}/><span>{step}</span></li>)}
         </ol>
       </nav>
 

@@ -1,3 +1,4 @@
+/** @jsxImportSource ./i18n */
 import {Component, type ReactNode} from 'react';
 
 export default class LoadBoundary extends Component<{message: string; children: ReactNode}> {

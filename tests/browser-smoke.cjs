@@ -491,6 +491,7 @@ async function run(reduceMotion = false) {
     assert.ok(await js("document.querySelector('.results-toolbar').compareDocumentPosition(document.querySelector('.area-chart')) & Node.DOCUMENT_POSITION_FOLLOWING"));
     const key = 'silverspark-compass-draft-v1';
     const saved = await js("JSON.parse(sessionStorage.getItem('"+key+"'))");
+    if (!reduceMotion) await require('./bilingual-smoke.cjs')({app,call,js,until,click,profile,saved,key,questions});
     await call('Page.navigate',{url:app.href});
     await click('#take-assessment');
     await until(()=>js("!!document.querySelector('#results-title')"),'Could not resume completed results after refresh');

@@ -144,3 +144,9 @@ Application release `4528b25` ([PR #21](https://github.com/jmw-117/compass-web/p
 ### Portfolio sharing update
 
 Item 17 now supports sending the complete PDF to the respondent’s own WhatsApp chat. The browser prepares a PDF attachment for the native share menu, with an export-and-attach route when file sharing is unavailable. The WhatsApp link has no selected recipient or assessment details. The report footer lists the consulting website. **21/23 verified, 2 remaining.**
+
+## Bilingual assessment and discovery update
+
+English remains the default. The Danish entry is `da.html`. Both use the same versioned questions, option identifiers, evaluator and report model. The optional team comparison accepts local, version-matched snapshot files and distinguishes uncertainty from change. The shared landing page links to Silverspark and explains the provisional scoring method. Results include a seven-area chart with upper bounds for unknown answers.
+
+Regression coverage includes matched question choices, the conditional and optional journeys, report preview, PDF, sharing and the Danish GitHub Pages entry. Independent language review and real-participant validation remain external.

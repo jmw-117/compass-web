@@ -1,3 +1,5 @@
+/** @jsxImportSource ./i18n */
+import {language, selectDanish, t} from './i18n/locale';
 import {lazy, StrictMode, Suspense} from 'react';
 import LoadBoundary from './LoadBoundary';
 import {createRoot} from 'react-dom/client';
@@ -21,7 +23,7 @@ const returnHome = () => {
   hero.removeAttribute('aria-label');
   hero.setAttribute('aria-labelledby', 'hero-title');
   launchButton.setAttribute('aria-expanded', 'false');
-  history.replaceState(null, '', new URL('./', document.baseURI));
+  history.replaceState(null, '', new URL(language() === 'da-DK' ? './da.html' : './', document.baseURI));
   launchButton.focus({preventScroll: true});
   window.scrollTo({top: 0, behavior: 'instant'});
 };
@@ -34,7 +36,7 @@ launchButton.addEventListener('click', () => {
   hasLaunched = true;
   launchButton.setAttribute('aria-expanded', 'true');
   hero.removeAttribute('aria-labelledby');
-  hero.setAttribute('aria-label', 'AI readiness assessment');
+  hero.setAttribute('aria-label', t('AI readiness assessment'));
   hero.classList.add('hero--assessment-active');
   root.render(
     <StrictMode>
@@ -47,4 +49,18 @@ launchButton.addEventListener('click', () => {
   );
 });
 
-launchButton.disabled = false;
+if (document.documentElement.lang === 'da') {
+  selectDanish().then(() => { launchButton.disabled = false; }).catch(() => {
+    const message = document.createElement('p');
+    message.setAttribute('role','alert');
+    message.textContent = 'Sprogfilerne kunne ikke indlæses. Genindlæs siden for at prøve igen.';
+    launchButton.after(message);
+  });
+} else launchButton.disabled = false;
+
+function showMethod() {
+  if (location.hash === '#scoring-method') document.querySelector('details#scoring-method')?.setAttribute('open','');
+}
+window.addEventListener('hashchange',showMethod);
+document.querySelector('.method-link')?.addEventListener('click',()=>document.querySelector('details#scoring-method')?.setAttribute('open',''));
+showMethod();

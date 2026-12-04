@@ -1,6 +1,7 @@
+import {language,t} from '../i18n/locale';
 export function createPreviewUrl(report: HTMLElement) {
-  const preview = document.implementation.createHTMLDocument('Assessment Report | Silverspark Compass');
-  preview.documentElement.lang = 'en';
+  const preview = document.implementation.createHTMLDocument(t('Assessment Report | Silverspark Compass'));
+  preview.documentElement.lang = language();
   const viewport = preview.createElement('meta');
   viewport.name = 'viewport';
   viewport.content = 'width=device-width, initial-scale=1';

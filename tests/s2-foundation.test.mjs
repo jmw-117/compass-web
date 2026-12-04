@@ -37,7 +37,7 @@ test('assessment mounts only after the launch button is clicked and then fills t
   assert.match(entry, /getElementById\('take-assessment'\)/);
   assert.match(entry, /launchButton\.addEventListener\('click'/);
   assert.match(entry, /root\.render\(/);
-  assert.match(entry, /setAttribute\('aria-label', 'AI readiness assessment'\)/);
+  assert.match(entry, /setAttribute\('aria-label', t\('AI readiness assessment'\)\)/);
   assert.match(entry, /hero--assessment-active/);
   assert.match(styles, /\.hero--assessment-active\s*\{[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
   assert.match(styles, /\.hero--assessment-active\s+\.hero-copy\s*\{\s*display:\s*none;/);
