@@ -22,6 +22,7 @@ module.exports = async function checkDanish({app, call, js, until, click, profil
   await call('Page.navigate',{url:da.href});
   await until(()=>js("document.documentElement.lang==='da' && document.querySelector('#take-assessment')?.disabled===false"),'Danish landing failed');
   assert.equal(await js("document.querySelector('#hero-title').textContent"),catalog['Understand your AI readiness']);
+  await click('.landing-guide details:first-child summary');
   await click('.method-link');
   await until(()=>js("document.querySelector('#scoring-method').open"),'Methodology note failed');
   assert.equal(await js("document.querySelector('.consultant-link').textContent.trim()"),'Tal med en rådgiver');
