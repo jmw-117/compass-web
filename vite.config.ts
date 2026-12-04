@@ -2,6 +2,11 @@ import {readFileSync} from 'node:fs';
 import react from '@vitejs/plugin-react';
 import {defineConfig} from 'vite';
 
+const bank = JSON.parse(readFileSync('docs/domain/question_bank.json','utf8')) as {dimensions: {description: string; weight_pct: number}[]};
+
+const weights = '<ul class="score-weights">' + bank.dimensions.map(d =>
+  '<li><span>' + d.description + '</span><strong>' + d.weight_pct + '%</strong></li>'
+).join('') + '</ul>';
 const danish = JSON.parse(readFileSync('src/i18n/da.json','utf8')) as Record<string,string>;
 function danishPage(html: string) {
   const local = (s: string) => danish[s.trim().replace(/\s+/g,' ')] ?? s;
@@ -21,7 +26,9 @@ export default defineConfig({
   plugins: [react(), {
     name: 'compass-site-metadata',
     transformIndexHtml: {order:'pre',handler: (source, ctx) => {
-      const html = ctx.filename.endsWith('da.html') ? danishPage(readFileSync('index.html','utf8')) : source;
+      const isDanish = ctx.filename.endsWith('da.html');
+      const template = (isDanish ? readFileSync('index.html','utf8') : source).replace('__COMPASS_WEIGHTS__', weights);
+      const html = isDanish ? danishPage(template) : template;
       const canonical = new URL(process.env.COMPASS_SITE_URL || 'https://jmw-117.github.io/compass-web/');
       return html.replaceAll('__COMPASS_SITE__',canonical.href.replace(/\/?$/, '/'));
     }},
