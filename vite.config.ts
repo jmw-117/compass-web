@@ -8,8 +8,13 @@ const weights = '<ul class="score-weights">' + bank.dimensions.map(d =>
   '<li><span>' + d.description + '</span><strong>' + d.weight_pct + '%</strong></li>'
 ).join('') + '</ul>';
 const danish = JSON.parse(readFileSync('src/i18n/da.json','utf8')) as Record<string,string>;
-function danishPage(html: string) {
-  const local = (s: string) => danish[s.trim().replace(/\s+/g,' ')] ?? s;
+function danishPage(html: string, pairs: Map<string,string>) {
+  const local = (value: string) => {
+    const en = value.trim().replace(/\s+/g,' ');
+    const da = danish[en];
+    if (da && da !== en) pairs.set(en, da);
+    return da ?? value;
+  };
   return html.replace('<html lang="en">','<html lang="da">')
     .replace(/>([^<>]+)</g, (_, text:string) => '>' + local(text) + '<')
     .replace(/(aria-label|content)="([^"]*)"/g, (_, attr:string, value:string) => attr + '="' + local(value) + '"')
@@ -28,7 +33,11 @@ export default defineConfig({
     transformIndexHtml: {order:'pre',handler: (source, ctx) => {
       const isDanish = ctx.filename.endsWith('da.html');
       const template = (isDanish ? readFileSync('index.html','utf8') : source).replace('__COMPASS_WEIGHTS__', weights);
-      const html = isDanish ? danishPage(template) : template;
+      const pairs = new Map<string,string>();
+      const translated = danishPage(template, pairs);
+      const shellStrings = JSON.stringify([...pairs]).replaceAll('<', '\\u003c');
+      const html = (isDanish ? translated : template).replace('</head>',
+        '<script type="application/json" id="landing-translations">' + shellStrings + '</script></head>');
       const canonical = new URL(process.env.COMPASS_SITE_URL || 'https://jmw-117.github.io/compass-web/');
       return html.replaceAll('__COMPASS_SITE__',canonical.href.replace(/\/?$/, '/'));
     }},

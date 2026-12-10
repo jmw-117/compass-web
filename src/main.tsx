@@ -1,5 +1,6 @@
 /** @jsxImportSource ./i18n */
-import {language, selectDanish, t} from './i18n/locale';
+import {connectLanguagePicker} from './i18n/language-picker';
+import {language, t} from './i18n/locale';
 import {lazy, StrictMode, Suspense} from 'react';
 import LoadBoundary from './LoadBoundary';
 import {createRoot} from 'react-dom/client';
@@ -28,8 +29,9 @@ const returnHome = () => {
   window.scrollTo({top: 0, behavior: 'instant'});
 };
 
-launchButton.addEventListener('click', () => {
-  if (hasLaunched) {
+const languageReady = connectLanguagePicker(launchButton);
+launchButton.addEventListener('click', async () => {
+  if (!await languageReady() || hasLaunched) {
     return;
   }
 
@@ -48,15 +50,6 @@ launchButton.addEventListener('click', () => {
     </StrictMode>,
   );
 });
-
-if (document.documentElement.lang === 'da') {
-  selectDanish().then(() => { launchButton.disabled = false; }).catch(() => {
-    const message = document.createElement('p');
-    message.setAttribute('role','alert');
-    message.textContent = 'Sprogfilerne kunne ikke indlæses. Genindlæs siden for at prøve igen.';
-    launchButton.after(message);
-  });
-} else launchButton.disabled = false;
 
 function showMethod() {
   if (location.hash === '#scoring-method') document.querySelector('details#scoring-method')?.setAttribute('open','');

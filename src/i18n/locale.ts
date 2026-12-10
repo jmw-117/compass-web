@@ -1,18 +1,23 @@
 let messages: Record<string,string> | undefined;
 let phrases: RegExp | undefined;
 let folded = new Map<string,string>();
-export function language() { return messages ? 'da-DK' : 'en-GB'; }
-export async function selectDanish() {
+export type Locale = 'en' | 'da';
+let active: Locale = 'en';
+export function language() { return active === 'da' ? 'da-DK' : 'en-GB'; }
+export function setLanguage(locale: Locale) { active = locale; }
+export async function prepareDanish() {
+  if (messages) return;
   const catalog = (await import('./da.json', {with:{type:'json'}})).default;
-  messages = catalog;
+  if (messages) return;
   folded = new Map(Object.entries(catalog).map(([en,da])=>[en.toLowerCase(),da]));
   const keys = Object.keys(catalog).sort((a,b)=>b.length-a.length);
   const escape = (s:string) => Array.from(s, c => '\\^$.*+?()[]{}|'.includes(c) ? '\\'+c : c).join('');
   phrases = new RegExp('(?<![\\p{L}\\p{N}_-])(?:'+keys.map(escape).join('|')+')(?![\\p{L}\\p{N}_-])','giu');
+  messages = catalog;
 }
 /** Translate authored presentation copy. Respondent notes and canonical values bypass this layer. */
 export function t(source:string):string {
-  if (!messages || !source.trim()) return source;
+  if (active === 'en' || !messages || !source.trim()) return source;
   const key = source.trim().replace(/\s+/g,' ');
   const exact = messages[key] ?? folded.get(key.toLowerCase());
   if (exact) return source.replace(source.trim(),()=>exact);
