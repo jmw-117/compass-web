@@ -29,13 +29,11 @@ export function connectLanguagePicker(launch: HTMLButtonElement) {
 
   const error = document.createElement('p');
   error.setAttribute('role', 'alert');
-  error.hidden = true;
-  picker.after(error);
 
   async function apply(locale: Locale) {
     const revision = ++selection;
     picker.setAttribute('aria-busy', 'true');
-    error.hidden = true;
+    error.remove();
     try {
       if (locale === 'da') await prepareDanish();
       if (revision !== selection) return;
@@ -62,7 +60,7 @@ export function connectLanguagePicker(launch: HTMLButtonElement) {
       error.textContent = document.documentElement.lang === 'da'
         ? 'Sproget kunne ikke indlæses. Vælg et sprog for at prøve igen.'
         : 'Could not load the language. Select it again to retry.';
-      error.hidden = false;
+      picker.after(error);
       launch.disabled = document.documentElement.lang === 'da' && !hasApplied;
     } finally {
       if (revision === selection) picker.removeAttribute('aria-busy');
