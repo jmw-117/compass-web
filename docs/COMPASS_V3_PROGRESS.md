@@ -156,3 +156,6 @@ PR #26 merged at 88ecd2b. GitHub Pages run 47276916982 passed both the English a
 ## Results and methodology refinement
 
 Items 9, 13, 15 and 17. Results surface the ranked first action, its owner, business context and completion evidence. The seven weights come from the question bank. Both languages include a worked scoring example. The consultant brief is accessible directly from Results, and the email link contains only a fixed subject. Local verification passed 56 tests and the static build budget. Browser regression coverage includes the methodology link, Danish action labels, and the consultation address and privacy boundary. Independent Danish-language review and participant validation remain pending. **21/23 verified, 2 remaining.**
+## In-place language selection
+
+The English and Danish landing links switch the displayed language and URL in the same document. Both URLs also work as direct entry points. The bilingual browser regression checks the same launch control survives four language changes, an open methodology note stays open, and the Danish assessment, preview and PDF use the selected language. Previous live release: PR #29, `c8a7e1f`, Pages run 47379173000. **21/23 verified, 2 remaining.**

@@ -18,9 +18,42 @@ module.exports = async function checkDanish({app, call, js, until, click, profil
   await until(()=>js("document.querySelector('#take-assessment')?.disabled===false"),'Landing unavailable');
   await new Promise(resolve=>setTimeout(resolve,1250));
   await capture('Compass-01-Landing');
+  async function switchTo(locale) {
+    const link = '.language-picker a[hreflang="'+(locale==='da'?'da':'en-GB')+'"]';
+    await js(`(() => {
+      window.blankLanguageFrame = false;
+      const title = document.querySelector('#hero-title');
+      const logo = document.querySelector('.wordmark-logo');
+      const button = document.querySelector('#take-assessment');
+      const check = () => {
+        for (const element of [title, logo, button]) {
+          if (!element.checkVisibility({opacityProperty:true,visibilityProperty:true}) ||
+              !element.getBoundingClientRect().height) window.blankLanguageFrame = true;
+        }
+        if (!title.textContent.trim() || button.disabled) window.blankLanguageFrame = true;
+        if (document.documentElement.lang !== ${JSON.stringify(locale)}) requestAnimationFrame(check);
+      };
+      document.querySelector(${JSON.stringify(link)}).click();
+      check();
+    })()`);
+    await until(()=>js("document.documentElement.lang==="+JSON.stringify(locale)+" && document.querySelector('#take-assessment').disabled===false"),'Language switch failed');
+    assert.ok(await js("window.originalLaunch === document.querySelector('#take-assessment')"),'Language selection reloaded the document or replaced its controls');
+    assert.equal(await js("new Promise(resolve=>requestAnimationFrame(()=>resolve(window.blankLanguageFrame)))"),false,'Landing content disappeared during translation');
+    assert.equal(await js('document.querySelector('+JSON.stringify(link)+').getAttribute("aria-current")'),'page');
+    assert.equal(await js("document.querySelector('#hero-title').textContent"),locale==='da'?catalog['Understand your AI readiness']:'Understand your AI readiness');
+    assert.equal(await js('location.pathname'),new URL(locale==='da'?'da.html':'./',app).pathname);
+    assert.equal(await js("new URL(document.querySelector('link[rel=canonical]').href).pathname"),new URL(locale==='da'?'da.html':'./',app).pathname);
+  }
+  await js("window.originalLaunch=document.querySelector('#take-assessment');document.querySelector('#scoring-method').open=true");
+  await switchTo('da');
+  await switchTo('en');
+  assert.ok(await js("document.querySelector('#scoring-method').open"));
   const da = new URL('da.html',app);
   await call('Page.navigate',{url:da.href});
   await until(()=>js("document.documentElement.lang==='da' && document.querySelector('#take-assessment')?.disabled===false"),'Danish landing failed');
+  await js("window.originalLaunch=document.querySelector('#take-assessment')");
+  await switchTo('en');
+  await switchTo('da');
   assert.equal(await js("document.querySelector('#hero-title').textContent"),catalog['Understand your AI readiness']);
   await click('.landing-guide details:first-child summary');
   await click('.method-link');

@@ -5,7 +5,7 @@ import tech from '../docs/domain/technical_extension.json' with {type:'json'};
 import probes from '../docs/domain/probes.json' with {type:'json'};
 import actions from '../docs/domain/action_catalog.json' with {type:'json'};
 import da from '../src/i18n/da.json' with {type:'json'};
-import {t,selectDanish} from '../src/i18n/locale.ts';
+import {t,prepareDanish,setLanguage} from '../src/i18n/locale.ts';
 import {areaIds,change,gap,groupRange,mergeSamples,method,readSnapshot} from '../src/assessment/comparison.ts';
 
 test('every core, technical and safety question, option, action and completion criterion has authored Danish copy', async()=>{
@@ -14,9 +14,13 @@ test('every core, technical and safety question, option, action and completion c
     ...probes.rules.flatMap(q=>[q.prompt,...q.choices??[]]),
     ...actions.actions.flatMap(a=>[a.title,a.validation])];
   assert.equal(t(sources[0]!),sources[0]);
-  await selectDanish();
+  await prepareDanish();
+  assert.equal(t(sources[0]!), sources[0]);
+  setLanguage('da');
   for(const source of sources){assert.ok(Object.hasOwn(da,source),source);assert.notEqual(t(source),source,source);}
   assert.equal(t('The score is in the Established band.'),'Resultatet ligger på niveauet ”Veletableret”.');
+  setLanguage('en');
+  assert.equal(t(sources[0]!),sources[0]);
 });
 
 test('team comparisons keep uncertainty, role, cohort, version and duplicate boundaries',()=>{
