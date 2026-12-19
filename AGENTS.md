@@ -9,3 +9,8 @@ Use the product specification and the versioned machine-readable contracts in `d
 - Keep domain rules separate from UI, validate references, and preserve expected golden results. Get product-owner approval for changes to the scoring method, gates or expected results. Report test and real-user evidence accurately.
 - For each requested change, Codex owns delivery through live verification. Open or reuse one pull request from `codex` to `main`. Once GitHub’s required checks pass on the current commit, merge the pull request and follow the Pages deployment through its live checks. The owner grants standing authorization for these routine releases. Use the 100-point completion scale in docs/BUILD_STATUS.md.
 - Use SHA-pinned Actions, quality-gated deployment from protected main, static subpath checks and a rollback path. Verify the intended Pages deployment and get the required release approval before public commercial use.
+
+
+<!-- silverspark-governance -->
+For authorized work, read .agents/silverspark/AGENTS.md, .agents/silverspark/doctrine/EXECUTION_CONTRACT.md and .agents/silverspark/governance/policy.md. Preserve project-specific requirements and delegated authority; resolve material conflicts before acting. Load relevant original doctrine clauses and canonical skills as needed.
+<!-- /silverspark-governance -->
