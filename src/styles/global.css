@@ -1569,7 +1569,17 @@ h3 {
   padding: clamp(1rem, 4vw, 3rem);
   background: white;
 }
-.standalone-report .report-module { margin: 0; padding: 0; border: 0; }
+.standalone-report .report-module {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+
+.standalone-report .report-module > * {
+  min-inline-size: 0;
+}
 @media (max-width: 42rem) {
   .results-toolbar { grid-template-columns: minmax(0, 1fr); }
   .results-toolbar .report-actions { justify-content: flex-start; }
