@@ -423,7 +423,15 @@ async function run(reduceMotion = false) {
     await call('Emulation.setDeviceMetricsOverride',{width:320,height:780,deviceScaleFactor:1,mobile:true},sessionId);
     await until(()=>previewJs("document.readyState==='complete' && document.querySelector('.report-module') && document.querySelector('.traffic-light__bulb[data-active]').getBoundingClientRect().width>=32"),'Preview content or styles missing');
     assert.equal(await previewJs("window.opener===null && !document.querySelector('.report-actions')"),true);
-    assert.equal(await previewJs("document.documentElement.scrollWidth<=document.documentElement.clientWidth"),true,'Report overflows at 320px');
+    await until(()=>previewJs("document.documentElement.clientWidth===320 && document.fonts.status==='loaded'"),'Report viewport or fonts did not settle');
+    const overflow=await previewJs(`(() => {
+      const root=document.documentElement;
+      if(root.scrollWidth<=root.clientWidth) return null;
+      return {width:root.scrollWidth, elements:[...document.querySelectorAll("main, main *")]
+        .filter(el=>el.getBoundingClientRect().right>root.clientWidth)
+        .slice(0,10).map(el=>[el.tagName,el.getAttribute("class"),el.getBoundingClientRect().right])};
+    })()`);
+    assert.equal(overflow,null,`Report overflows at 320px: ${JSON.stringify(overflow)}`);
     assert.equal(await previewJs("document.querySelectorAll('.traffic-light__bulb--amber[data-active]').length"),1);
     assert.equal(await previewJs("document.querySelector('.report-next-step').innerText.includes('Recommended next step')"),true);
     assert.equal(await previewJs("document.querySelector('.report-safety').innerText.includes('specialist review')"),true);
