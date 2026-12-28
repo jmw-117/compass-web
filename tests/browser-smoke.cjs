@@ -424,6 +424,14 @@ async function run(reduceMotion = false) {
     await until(()=>previewJs("document.readyState==='complete' && document.querySelector('.report-module') && document.querySelector('.traffic-light__bulb[data-active]').getBoundingClientRect().width>=32"),'Preview content or styles missing');
     assert.equal(await previewJs("window.opener===null && !document.querySelector('.report-actions')"),true);
     await until(()=>previewJs("document.documentElement.clientWidth===320 && document.fonts.status==='loaded'"),'Report viewport or fonts did not settle');
+    // A newly attached tab can retain the old scroll extent during mobile relayout.
+    // Require three consecutive measurements at the requested width.
+    let stableSamples=0;
+    await until(async()=>{
+      const fits=await previewJs("document.documentElement.clientWidth===320 && document.documentElement.scrollWidth<=320");
+      stableSamples=fits ? stableSamples+1 : 0;
+      return stableSamples>=3;
+    },'Report did not settle within 320px');
     const overflow=await previewJs(`(() => {
       const root=document.documentElement;
       if(root.scrollWidth<=root.clientWidth) return null;
